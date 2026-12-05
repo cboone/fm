@@ -1,6 +1,56 @@
 # fm
 
-`fm` is a safety-first Fastmail CLI built for LLM agents. Use `fm` as the execution layer for inbox analysis and triage. It is machine-first by design: JSON output by default, structured errors, and strict guardrails around risky operations.
+`fm` is a Fastmail CLI for triaging email from a terminal or with an LLM agent.
+It defaults to JSON for automation. Use `--format text` for terminal output.
+
+## Install
+
+With Homebrew:
+
+```bash
+brew install cboone/tap/fm
+```
+
+With Go 1.24.7 or later:
+
+```bash
+go install github.com/cboone/fm@latest
+```
+
+Add the Go binary directory to `PATH`. Go uses `GOBIN` if set, or
+`GOPATH/bin` (usually `$HOME/go/bin`).
+
+## Set up credentials
+
+Follow [Fastmail's API token instructions][fastmail-tokens] to create a
+**JMAP** token with the **Email** scope for reading and triage.
+
+On macOS, enter the token at the Keychain prompt and again to confirm it.
+
+```bash
+security add-generic-password -s fm -a fastmail -w
+```
+
+On Linux, install `secret-tool` (the `libsecret-tools` package on Debian
+and Ubuntu) and use a running Secret Service such as GNOME Keyring. Run this
+command in a terminal and enter the token when prompted.
+
+```bash
+secret-tool store --label fm service fm
+```
+
+See [Configuration](#configuration) for other credential stores.
+Run `fm session` to verify that `fm` can open an authenticated JMAP session.
+
+[fastmail-tokens]: https://www.fastmail.help/hc/en-us/articles/5254602856719-API-tokens
+
+## Read your inbox
+
+```bash
+fm list --mailbox inbox --limit 5 --format text
+```
+
+See the [CLI reference](docs/CLI-REFERENCE.md) for commands and output schemas.
 
 ## Human Instructions (tl;dr)
 
@@ -98,58 +148,6 @@ sender. Each invocation selects fresh mail, so a new message between preview and
 confirmation can select a different list. Recheck the preview when mail changes.
 HTTP acceptance reports the endpoint's status, not verified removal from a list.
 Discovery, combined reports, volume thresholds and file input are deferred.
-
-## Quick Install
-
-### Homebrew
-
-```bash
-brew install cboone/tap/fm
-```
-
-### Go
-
-```bash
-go install github.com/cboone/fm@latest
-```
-
-## Runtime Setup For Agents
-
-1. Create a Fastmail API token at **Settings > Privacy & Security > Integrations > API tokens**.
-2. Grant only these scopes:
-   - `urn:ietf:params:jmap:core`
-   - `urn:ietf:params:jmap:mail`
-3. Store the token in your OS keychain:
-
-**macOS (Keychain):**
-
-```bash
-security add-generic-password -s fm -a fastmail -w "fmu1-..."
-```
-
-**Linux (libsecret):**
-
-```bash
-echo -n "fmu1-..." | secret-tool store --label "fm" service fm
-```
-
-On macOS and Linux, `fm` retrieves the token from the OS keychain by default. No extra configuration is needed.
-
-To use a different credential store, set a custom command:
-
-```bash
-export FM_CREDENTIAL_COMMAND="op read op://Private/Fastmail/token"
-```
-
-4. Validate auth and endpoint:
-
-```bash
-fm session
-```
-
-Basic read and triage operations do not require
-`urn:ietf:params:jmap:submission`. See [Drafting Protocol](#drafting-protocol)
-for the identity lookup scope and reply fallback behavior.
 
 ## Canonical Agent Loop
 
@@ -303,6 +301,22 @@ credential_command: "op read op://Private/Fastmail/token"
 session_url: "https://api.fastmail.com/jmap/session"
 format: "json"
 account_id: ""
+```
+
+### Linux keyring setup for scripts
+
+If your script already has the token in the `FM_TOKEN` environment variable,
+pass it to `secret-tool` on standard input. This block disables tracing and
+clears `FM_TOKEN` from the keyring process's environment.
+
+```bash
+(
+  set +x
+  : "${FM_TOKEN:?Set FM_TOKEN first}"
+  printf '%s' "${FM_TOKEN}" | (
+    unset FM_TOKEN && exec secret-tool store --label fm service fm
+  )
+)
 ```
 
 ## Claude Code Specific Notes
