@@ -7,10 +7,16 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   release:
-    uses: cboone/gh-actions/.github/workflows/release-go-binaries.yml@844bf31d4ec26df9d0aa531e79d8c3fccf9f0638 # v3.1.0
+    uses: cboone/gh-actions/.github/workflows/release-go-binaries.yml@185c2dcbdbab13f26fa88412f7e972a958dbb135 # v6.0.0
     with:
+      go-version-file: go.mod
       goreleaser-version: "2.20.4"
     secrets:
       HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
