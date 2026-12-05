@@ -49,10 +49,9 @@ homebrew_casks:
       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     homepage: "https://github.com/cboone/fm"
     description: "Safe, read-oriented CLI for Fastmail email via JMAP"
-    url:
-      verified: "github.com/cboone/fm/"
     hooks:
       post:
-        install: |
-          system_command "/usr/bin/xattr",
-                         args: ["-dr", "com.apple.quarantine", "#{staged_path}"]
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}"], must_succeed: false
+          end
