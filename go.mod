@@ -4,9 +4,9 @@ go 1.24.7
 
 require (
 	git.sr.ht/~rockorager/go-jmap v0.5.3
-	github.com/mattn/go-runewidth v0.0.20
+	github.com/mattn/go-runewidth v0.0.31
 	github.com/spf13/cobra v1.10.2
-	github.com/spf13/pflag v1.0.10
+	github.com/spf13/pflag v1.1.0
 	github.com/spf13/viper v1.21.0
 )
 
