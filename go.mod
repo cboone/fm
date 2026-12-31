@@ -1,6 +1,6 @@
 module github.com/cboone/fm
 
-go 1.24.7
+go 1.25.0
 
 require (
 	git.sr.ht/~rockorager/go-jmap v0.5.3
@@ -24,5 +24,5 @@ require (
 	go.yaml.in/yaml/v3 v3.0.4 // indirect
 	golang.org/x/oauth2 v0.27.0 // indirect
 	golang.org/x/sys v0.31.0 // indirect
-	golang.org/x/text v0.28.0 // indirect
+	golang.org/x/text v0.39.0 // indirect
 )
